@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GI-KACE · Career Compass</title>
+<style>
+  :root{
+    --navy:#0B2540; --navy2:#12303A; --panel:#12384A;
+    --teal:#0E8388; --teal-d:#0A6A6E; --mint:#16C2B4;
+    --gold:#F4B400; --gold-d:#E09600;
+    --ink:#1C2B33; --tint:#EAF4F4; --line:#1d4456;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1200px 700px at 15% -10%, #14415a 0%, var(--navy) 55%) ,var(--navy);color:#EAF4F4;min-height:100vh;padding:28px 18px 56px;}
+  .wrap{max-width:1000px;margin:0 auto}
+  .topbar{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  .logo{width:46px;height:46px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .brand{font-size:13px;letter-spacing:2px;color:var(--mint);font-weight:700;text-transform:uppercase;line-height:1.2}
+  .brand small{display:block;letter-spacing:.5px;color:#9FBAC0;font-weight:500;text-transform:none;font-size:12px}
+  h1{font-size:clamp(30px,5vw,52px);font-weight:800;color:#fff;margin:18px 0 6px;line-height:1.04}
+  h1 .g{color:var(--gold)}
+  .sub{font-size:clamp(15px,2.2vw,20px);color:#C9DDE0;margin-bottom:22px;max-width:780px}
+  .card{background:var(--navy2);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 14px 40px rgba(0,0,0,.30)}
+  label{display:block;font-weight:700;color:var(--mint);font-size:14px;margin-bottom:10px;letter-spacing:.4px}
+  textarea{width:100%;min-height:84px;resize:vertical;border-radius:14px;border:1px solid #2a5870;background:#0d2c3a;color:#fff;font-size:20px;padding:16px 18px;font-family:inherit;outline:none}
+  textarea:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(22,194,180,.22)}
+  textarea::placeholder{color:#7fa0ab}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+  .chip{background:#0d2c3a;border:1px solid #2a5870;color:#CFE0E2;border-radius:999px;padding:9px 15px;font-size:14px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--gold);color:#fff;background:#103445}
+  .go{margin-top:18px;width:100%;border:none;cursor:pointer;border-radius:14px;background:linear-gradient(90deg,var(--gold),var(--gold-d));color:#0B2540;font-weight:800;font-size:22px;padding:16px;letter-spacing:.4px;box-shadow:0 10px 26px rgba(244,180,0,.30);transition:.15s}
+  .go:hover{filter:brightness(1.05);transform:translateY(-1px)}
+  .go:disabled{opacity:.55;cursor:wait;transform:none}
+  #result{margin-top:26px;display:none}
+  .reveal{animation:rise .5s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .hero{background:linear-gradient(120deg,var(--teal-d),var(--teal));border-radius:20px;padding:26px 28px;box-shadow:0 16px 40px rgba(0,0,0,.35);position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .kicker{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#BDF2EC;font-weight:700}
+  .track{font-size:clamp(26px,4.5vw,42px);font-weight:800;color:#fff;line-height:1.05;margin:6px 0}
+  .tagline{font-size:clamp(16px,2.4vw,22px);color:#EAFBF8;font-style:italic;font-weight:600}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  .block{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .block h3{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;font-weight:800}
+  .block p{font-size:17px;line-height:1.5;color:#E7F1F2}
+  .jobs{display:flex;flex-wrap:wrap;gap:9px}
+  .job{background:#0d2c3a;border:1px solid #2a5870;border-radius:999px;padding:8px 14px;font-size:15px;color:#CFE0E2;font-weight:600}
+  .peptalk{margin-top:16px;background:linear-gradient(90deg,rgba(244,180,0,.16),rgba(244,180,0,.05));border:1px solid rgba(244,180,0,.4);border-radius:16px;padding:18px 22px;font-size:clamp(18px,2.6vw,24px);font-weight:700;color:#FFE8AE;display:flex;gap:12px;align-items:center}
+  .again{margin-top:18px;background:transparent;border:1px solid #2a5870;color:#CFE0E2;border-radius:12px;padding:12px 18px;font-size:15px;cursor:pointer}
+  .again:hover{border-color:var(--mint);color:#fff}
+  #loader{display:none;margin-top:26px;text-align:center}
+  .dots{display:inline-flex;gap:10px;margin-bottom:14px}
+  .dot{width:16px;height:16px;border-radius:50%;background:var(--mint);animation:pulse 1s infinite ease-in-out}
+  .dot:nth-child(2){animation-delay:.15s;background:var(--gold)}
+  .dot:nth-child(3){animation-delay:.3s;background:var(--teal)}
+  @keyframes pulse{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+  #loadtext{color:#C9DDE0;font-size:18px;font-weight:600}
+  .foot{margin-top:30px;text-align:center;color:#7fa0ab;font-size:13px}
+  .badge{display:inline-block;margin-top:10px;font-size:12px;color:#9FBAC0;background:#0d2c3a;border:1px solid #234c60;border-radius:999px;padding:5px 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo"><img src="images.png" alt="GI-KACE" style="width:46px;height:46px;border-radius:50%;object-fit:cover;"></div>
+    <div class="brand">GI-KACE<small>Ghana-India Kofi Annan Centre of Excellence in ICT</small></div>
+  </div>
+
+  <h1>Career <span class="g">Compass</span></h1>
+  <p class="sub">Tell the Compass what sparks your curiosity — type your passion and instantly get matched to the ideal GI‑KACE track, future‑ready careers, and a hands‑on starter project.</p>
+
+  <div class="card">
+    <label for="dream">What do you enjoy? What kind of work excites you?</label>
+    <textarea id="dream" placeholder="e.g. I love phones and catching bad guys online… or: I like drawing and selling things on Instagram…"></textarea>
+    <div class="chips" id="chips"></div>
+    <button class="go" id="go">Find My Path</button>
+  </div>
+
+  <div id="loader">
+    <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div id="loadtext">Reading your words…</div>
+  </div>
+
+  <div id="result"></div>
+
+  <div class="foot">A live demonstration • GI-KACE • gi-kace.gov.gh</div>
+</div>
+
+<script>
+/* ---------------- KNOWLEDGE BASE (7 GI-KACE tracks) ---------------- */
+const TRACKS={
+  cyber:{
+    name:"Cybersecurity & Information Security",
+    icon:"🛡️",
+    taglines:["You'll be a digital bodyguard.","The good guy with the keyboard.","Ghana's banks will want you on their wall."],
+    why:"Protecting people and systems from attackers is exactly the instinct this track is built on. At GI-KACE you learn to think like an attacker so you can defend like a pro — for banks, telcos and government.",
+    jobs:["Cybersecurity / SOC Analyst","Penetration Tester (ethical hacker)","Information Systems Auditor (CISA)","Security & Risk Officer"],
+    project:"Set up a small home network and run a mini 'capture the flag' — find and fix three weaknesses before a friend can break in.",
+    peps:["Every bank in Accra needs a defender. Be one.","The attackers never sleep — neither do the well-paid people who stop them.","Catch the bad guys. Get paid. Repeat."]
+  },
+  network:{
+    name:"Networking (CCNA)",
+    icon:"🌐",
+    taglines:["You'll be the reason the internet works.","Master of the invisible wires.","No network, no business — and you'd run the network."],
+    why:"You like things that connect and communicate — that is the heart of networking. CCNA is a globally respected certificate that travels with you to any country in the world.",
+    jobs:["Network Engineer","Network / Systems Administrator","NOC / Infrastructure Engineer","IT Support Specialist"],
+    project:"Design and configure a small office network in Cisco Packet Tracer — connect 10 computers, a printer and secure Wi-Fi.",
+    peps:["When the network goes down, you're the hero everyone calls.","One certificate, jobs on every continent.","Build the roads that data travels on."]
+  },
+  ai:{
+    name:"Artificial Intelligence & Machine Learning",
+    icon:"🔍",
+    taglines:["You'll teach machines to think.","The skill of the decade is calling you.","Future-builder, reporting for duty."],
+    why:"You're drawn to smart, future-facing technology — and that is exactly where AI lives. At GI-KACE you learn to build and direct the tools everyone else is only talking about.",
+    jobs:["AI / Machine Learning Engineer","Prompt & AI Solutions Specialist","Automation / Intelligent-Systems Analyst","Data + AI Product Associate"],
+    project:"Train a simple model to tell two things apart — like ripe vs unripe plantain from photos — then show it off to the class.",
+    peps:["AI won't take your job. You'll be the one running it.","Be the person who builds the future, not the one afraid of it.","Teach a machine today; lead an industry tomorrow."]
+  },
+  data:{
+    name:"Data Science & Analytics",
+    icon:"📊",
+    taglines:["You'll turn numbers into decisions.","Where maths finally pays.","The storyteller hidden in the spreadsheet."],
+    why:"You enjoy patterns, numbers and making sense of things — data science turns that into one of the most in-demand, best-paid skills in Ghana right now.",
+    jobs:["Data Analyst","Business Intelligence (BI) Developer","Data Scientist","Insights / Reporting Analyst"],
+    project:"Take a public dataset — Ghana's weather or market prices — and build one clear dashboard that reveals a surprising trend.",
+    peps:["Data is the new oil. You'll be the one who refines it.","If you love puzzles, this puzzle pays.","Every decision needs your numbers. Make them count."]
+  },
+  software:{
+    name:"Software Development & QA",
+    icon:"💻",
+    taglines:["You'll build what the world runs on.","From idea to app — that's you.","The maker the market is hunting for."],
+    why:"You like building and creating things that work — software development lets you ship real apps people use, and Quality Assurance makes sure they never break.",
+    jobs:["Web / Software Developer","Backend / Database Developer","QA / Software Test Engineer","App Builder / Founder"],
+    project:"Build a simple app that solves one real problem in your school — a results checker or class timetable — and let classmates use it.",
+    peps:["Every app on your phone was built by someone like you. Your turn.","Ideas are cheap. People who can build them are rich.","Ship something small this month. Then never stop."]
+  },
+  marketing:{
+    name:"Digital Marketing",
+    icon:"📣",
+    taglines:["You'll make brands impossible to ignore.","Earn from a laptop, starting now.","The voice every business is paying for."],
+    why:"You connect with people and stories — and every business online needs exactly that. Digital marketing is the fastest way to start earning while you are still learning.",
+    jobs:["Digital Marketing Officer","Social Media / Community Manager","SEO & Content Specialist","Growth / Brand Strategist"],
+    project:"Pick a small local business and run a one-week social media plan for them — real posts, real captions, real results to show.",
+    peps:["Every business is online and most do it badly. Fix that — get paid.","Your phone is already your office. Start today.","Turn attention into income."]
+  },
+  automation:{
+    name:"Automation, Cloud & Databases",
+    icon:"⚙️",
+    taglines:["You'll make the boring work disappear.","Cloud-builder, automation wizard.","Where the new jobs are moving — and you move first."],
+    why:"You like efficiency and making things run smoothly — that's automation and cloud in a nutshell. Companies pay well for people who take away repetitive work and run the cloud.",
+    jobs:["RPA Developer / Consultant","Cloud Practitioner / Support Engineer","Database Administrator (DBA)","Automation / Operations Analyst"],
+    project:"Automate one repetitive task end-to-end — turn a folder of receipts into a tidy spreadsheet — with no human typing.",
+    peps:["Let the robots do the boring work. You collect the cheque.","The cloud is where the jobs are migrating. Get there first.","Automate once, benefit forever."]
+  }
+};
+/* ------------------- EXTENSIVE KEYWORD SIGNALS ------------------- */
+const SIGNALS=[
+  ["cyber",["security","secure","secur","hack","hacker","hacking","protect","defend","defence","defense","crime","criminal","fraud","scam","phishing","ransom","malware","virus","spy","spying","detective","detectives","investigation","investigate","forensic","forensics","privacy","password","encryption","encrypt","decrypt","firewall","firewalls","vpn","virtual private network","vpn","cisa","cissp","ceh","iso","audit","auditing","audit","compliance","compliant","policy","policies","governance","govern","governance","risk","risk management","risk assessment","incident","incident response","threat","threats","vulnerability","vulnerabilities","exploit","exploits","breach","breaches","attack","attacks","attacker","attackers","penetration","pentest","penetration test","soc","soc analyst","soc analyst","security analyst","security","infosec","information security","info sec","network security","application security","cloud security","endpoint","endpoint security","malicious","malware","trojan","worm","rootkit","keylogger","social engineering","spoof","spoofing","phishing","spam","spam email","spam sms","spam call","identity theft","identity","identity theft"]],
+  ["ai",["ai","artificial intelligence","machine learning","ml","ml engineer","mlops","deep learning","neural network","nn","robot","robots","automation","smart","future","chatgpt","chatbot","nlp","natural language processing","computer vision","vision","predict","prediction","predictive","automate","thinking","intelligent","intelligence","cognitive","cognition","data scientist","data science","model","models","training","train","train model","training data","dataset","datasets","training set","test set","reinforcement learning","rl","reinforcement","ai solutions","prompt","prompt engineer","prompt engineering","generative ai","gan","generative","image generation","text generation","speech generation","voice","voice assistant","voice AI","speech","speech to text","text to speech","autonomous","self driving","autonomous vehicle","robotics","robotic","industry 4.0","internet of things","iot","iot","smart home","smart city","smart devices","smartphone","smartphone AI","computer graphics","graphics","animation","augmented reality","ar","virtual reality","vr","mixed reality","mr","metaverse","blockchain","crypto","cryptocurrency","nft","token","tokenization","edge computing","cloud computing","big data","data engineering","data pipelines","data analytics","analytics","insights","business intelligence","bi","visualization","dashboards","reporting","data storytelling"]],
+  ["data",["data","number","numbers","math","maths","statistics","statistic","stats","statistical","analysis","analyse","analyze","analytics","insight","insights","trend","trends","pattern","patterns","pattern recognition","pattern detection","chart","charts","graph","graphs","excel","spreadsheet","spreadsheets","table","tables","dashboard","dashboards","visualisation","visualization","report","reports","business intelligence","bi","sql","query","queries","database","databases","db","dbms","big data","bigdata","etl","data cleaning","data wrangling","data mining","data science","data analyst","data scientist","data engineer","prediction","forecast","forecasting","forecasted","model","models","machine learning","ml","statistics","probability","probabilities","probabilistic","probable","cluster","clustering","kmeans","pca","regression","linear regression","logistic regression","time series","time series analysis","time series forecasting","data storytelling","data visualisation","visualization","visualise","visualize","insightful","insights","market research","market analysis","financial analysis","financial modelling","financial model","financial data","financials","economic data","economics","econometrics"]],
+  ["network",["network","networking","internet","wifi","wi-fi","router","cisco","connect","connection","connections","signal","cable","cables","telecom","tower","lan","wan","vpn","dns","dhcp","ip","ip address","subnet","subnetting","switch","switches","firewall","firewalls","routing","routing protocol","ospf","bgp","sdn","software defined networking","network engineer","network admin","network administrator","networking","network security","network design","network architecture","network troubleshooting","network monitoring","network performance","network optimization","cloud networking","edge computing","5g","4g","mobile network","mobile broadband","broadband","fiber","fiber optic","satellite","satellite communications","iot","iot network","iot connectivity"]],
+  ["software",["software","software development","coding","code","program","programming","programmer","developer","development","app","apps","application","applications","web","website","mobile","android","ios","iphone","phone","phones","tablet","desktop","backend","frontend","fullstack","api","apis","rest","json","xml","database","db","sql","nosql","mongo","mongodb","mysql","postgres","postgresql","oracle","sql server","cloud","aws","azure","gcp","google cloud","firebase","docker","kubernetes","k8s","ci","cd","devops","git","github","gitlab","version control","testing","test","qa","quality assurance","debug","debugging","bug","bugs","bugfix","refactor","refactoring","design pattern","architecture","microservice","microservices","serverless","lambda","server","servers","hosting","deployment","continuous integration","agile","scrum","project management","jira","trello","event driven","game","games","game dev","unity","gamedev","gamification","vr","ar","3d","animation","graphics","ui","ux","user interface","user experience","design","designer","figma","mockup","wireframe","prototype"]],
+  ["marketing",["marketing","digital marketing","social media","instagram","tiktok","facebook","twitter","linkedin","youtube","content","content creation","content marketing","seo","search engine optimization","sem","search engine marketing","email marketing","inbound marketing","outbound marketing","brand","branding","advertising","advertise","copywriting","campaign","campaigns","viral","viral marketing","influencer","influencers","influence","social selling","lead generation","sales","selling","sell","ecommerce","online store","shop","shopify","dropshipping","affiliate","affiliate marketing","affiliates","growth","growth hacking","growth marketing","growth strategist","growth manager"]],
+  ["automation",["automate","automation","cloud","aws","database","databases","repetitive","boring","efficiency","efficient","office work","storage","server","servers","streamline","rpa","process automation","operational efficiency","operations","ops","devops","ci/cd","pipeline","pipelines","etl","data pipeline","workflow","workflows","process","processes","optimize","optimization","scalability","scalable","scalability","scaling","serverless","functions","lambda","cloud functions","cloud provider","paas","saas","iaas","containers","kubernetes","docker","containerization","microservices architecture","monolith","monolithic","distributed system","distributed systems"]]
+];
+/* ----------------- UTILITY FUNCTIONS ----------------- */
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function esc(s){return String(s).replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
+function classify(text){
+  const full=" "+text.toLowerCase().replace(/[^a-z0-9\s'-]/g," ")+" ";
+  const tokens=new Set(full.split(/\s+/).filter(Boolean));
+  const scores={};
+  for(const [key,words] of SIGNALS){
+    let sc=0;
+    for(const w of words){
+      if(w.includes(" ")){ if(full.includes(" "+w+" ")||full.includes(" "+w)) sc+=2; }
+      else if(w.length<=3){ if(tokens.has(w)) sc++; }
+      else { if([...tokens].some(t=>t.startsWith(w)||w.startsWith(t)&&t.length>=4)||full.includes(w)) sc+=2; }
+    }
+    scores[key]=sc;
+  }
+  let best=null,bestScore=-1;
+  for(const [key] of SIGNALS){ if(scores[key]>bestScore){bestScore=scores[key];best=key;} }
+  return {best,bestScore};
+}
+/* ----------------- EXAMPLE CHIPS ----------------- */
+const EXAMPLES=[
+  "I love phones and catching bad guys online",
+  "I'm good at maths and solving puzzles",
+  "I like drawing and selling things online",
+  "I want to build apps and games",
+  "I enjoy organising data and finding patterns",
+  "I love talking to people and telling stories",
+  "I want to automate boring tasks",
+  "I enjoy networking hardware and routers",
+  "I love AI and making machines think",
+  "I want to become a digital influencer",
+  "I like creating Instagram reels",
+  "I want to work with cloud services",
+  "I enjoy protecting databases from hackers",
+  "I love analysing market trends",
+  "I want to build a simple game"
+];
+const chipsEl=document.getElementById('chips');
+const ta=document.getElementById('dream');
+EXAMPLES.forEach(t=>{const c=document.createElement('div');c.className='chip';c.textContent=t;c.onclick=()=>{ta.value=t;ta.focus();};chipsEl.appendChild(c);});
+/* ----------------- LOADER ----------------- */
+const LOADMSGS=["Reading your words…","Weighing every career track…","Matching you to opportunities…","Designing your first project…"];
+const goBtn=document.getElementById('go'),loader=document.getElementById('loader'),loadtext=document.getElementById('loadtext'),resultEl=document.getElementById('result');
+let loadTimer=null;
+function findPath(){
+  const dream=ta.value.trim();
+  if(!dream){ta.focus();ta.style.borderColor='var(--gold)';return;}
+  resultEl.style.display='none';loader.style.display='block';goBtn.disabled=true;
+  let i=0;loadtext.textContent=LOADMSGS[0];
+  loadTimer=setInterval(()=>{i=(i+1)%LOADMSGS.length;loadtext.textContent=LOADMSGS[i];},700);
+  setTimeout(()=>{
+    clearInterval(loadTimer);loader.style.display='none';goBtn.disabled=false;
+    const {best,bestScore}=classify(dream);
+    const t=TRACKS[best||"software"];
+    const matched=bestScore>0;
+    const snippet=dream.length>110?dream.slice(0,110).trim()+"…":dream;
+    const whyLead=matched?`You told us: <i>"${esc(snippet)}"</i> — and that points straight here. `:`You told us: <i>"${esc(snippet)}"</i> — your interests are wide open, which is a gift. We'd start you here, the most flexible launchpad you can branch from. `;
+    render(t,whyLead);
+  },1400);
+}
+function render(t,whyLead){
+  const jobs=t.jobs.map(j=>`<span class="job">${esc(j)}</span>`).join("");
+  resultEl.innerHTML=`
+    <div class="reveal">
+      <div class="hero">
+        <div class="kicker">Your best-fit track ${t.icon}</div>
+        <div class="track">${esc(t.name)}</div>
+        <div class="tagline">"${esc(pick(t.taglines))}"</div>
+      </div>
+      <div class="grid">
+        <div class="block">
+          <h3>Why this fits you</h3>
+          <p>${whyLead}${esc(t.why)}</p>
+        </div>
+        <div class="block">
+          <h3>Career pathways</h3>
+          <div class="jobs">${jobs}</div>
+        </div>
+      </div>
+      <div class="block" style="margin-top:16px">
+        <h3>Your first project to build</h3>
+        <p>${esc(t.project)}</p>
+      </div>
+      <div class="peptalk"><span style="font-size:26px">★</span><span>${esc(pick(t.peps))}</span></div>
+      <button class="again" id="again">Try Another</button>
+    </div>`;
+  resultEl.style.display='block';
+  resultEl.scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('again').onclick=()=>{ta.value='';resultEl.style.display='none';ta.focus();window.scrollTo({top:0,behavior:'smooth'});};
+}
+/* ----------------- EVENT LISTENERS ----------------- */
+goBtn.onclick=findPath;
+ta.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')findPath();});
+ta.addEventListener('input',()=>{ta.style.borderColor='';});
+</script>
+</body>
+</html>
